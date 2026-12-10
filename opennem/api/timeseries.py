@@ -260,7 +260,7 @@ def format_timeseries_response(
     facility_code: str | list[str] | None = None,
 ) -> list[dict[str, Any]]:
     """
-    Format time series query results into plain dicts ready for orjson serialization.
+    Format time series query results into plain dicts ready for meteorjson serialization.
 
     Returns list of TimeSeries-shaped dicts, one per metric.
     """
