@@ -1899,7 +1899,7 @@ wheels = [
 
 [[package]]
 name = "opennem"
-version = "4.5.21.dev11"
+version = "4.5.21.dev12"
 source = { editable = "." }
 dependencies = [
     { name = "aioboto3" },
