@@ -19,7 +19,7 @@ from collections.abc import Awaitable, Callable, Mapping
 from datetime import datetime, timedelta, timezone
 from typing import Any, ParamSpec, TypeVar
 
-import orjson
+import meteorjson
 from fastapi import Response
 from fastapi.encoders import jsonable_encoder
 from fastapi_cache.coder import Coder
@@ -165,15 +165,15 @@ class PreEncoded:
 def _encode_plain(value: Any) -> bytes:
     """Serialise a plain dict payload the way FastAPI + JSONResponse would (compact, utf-8, no ASCII escaping).
 
-    orjson handles native types (str/int/float/bool/None, datetime incl. tz offset + microseconds, enum, uuid,
+    meteorjson handles native types (str/int/float/bool/None, datetime incl. tz offset + microseconds, enum, uuid,
     dataclass); `jsonable_encoder` is only the `default` for the rest (Decimal, pydantic models, sets...), so the
     hook no longer fires per datetime. Differences from stdlib json: NaN/inf serialise as null instead of raising
-    (stdlib path used allow_nan=False and 500'd); anything orjson rejects (non-str dict keys, ints over 64 bit,
+    (stdlib path used allow_nan=False and 500'd); anything meteorjson rejects (non-str dict keys, ints over 64 bit,
     unsupported types after the hook) falls back to the stdlib encoder, so output stays equal.
     """
     try:
-        return orjson.dumps(value, default=jsonable_encoder)
-    except (TypeError, orjson.JSONEncodeError):
+        return meteorjson.dumps(value, default=jsonable_encoder)
+    except (TypeError, meteorjson.JSONEncodeError):
         return json.dumps(value, default=jsonable_encoder, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode(
             "utf-8"
         )

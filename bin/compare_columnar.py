@@ -2,14 +2,14 @@
 """Compare the columnar timeseries path with the row path against a real ClickHouse (#740).
 
 Read-only SELECTs. Usage: PYTHONPATH=$PWD uv run --no-sync python bin/compare_columnar.py [--quick]
-Asserts JSON equality and byte equality (orjson) per call, prints python cpu / ch time per path.
+Asserts JSON equality and byte equality (meteorjson) per call, prints python cpu / ch time per path.
 """
 
 import sys
 import time
 from datetime import UTC, datetime, timedelta
 
-import orjson
+import meteorjson
 
 from opennem.api.queries import QueryType, columnar_supported, get_timeseries_query
 from opennem.api.timeseries import columnar_to_timeseries_response, rows_to_timeseries_response
@@ -60,7 +60,7 @@ def run(client, kind, metrics, region, span, interval, sec, now):  # noqa: ANN00
     py1 = time.process_time() - t
     for o in (o0, o1):
         o["created_at"] = o["version"] = ""
-    b0, b1 = orjson.dumps(o0), orjson.dumps(o1)
+    b0, b1 = meteorjson.dumps(o0), meteorjson.dumps(o1)
     return len(r0), len(r1), ch0, ch1, py0, py1, b0 == b1, o0, o1
 
 

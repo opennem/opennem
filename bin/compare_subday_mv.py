@@ -5,7 +5,7 @@ Read-only SELECTs against the clickhouse in settings (dev). Usage:
   PYTHONPATH=$PWD uv run --no-sync python bin/compare_subday_mv.py [--quick] [--unguarded] [--sweep YYYY-MM YYYY-MM]
 
 Matrix mode runs each shape through get_timeseries_query(columnar=True, use_subday_mv=False|True),
-the SAME columnar assembly, and asserts identical orjson bytes. Sweep mode joins the raw FINAL
+the SAME columnar assembly, and asserts identical meteorjson bytes. Sweep mode joins the raw FINAL
 aggregation to the view FINAL per (interval, network, region, fueltech) month by month and counts
 rows that are missing or differ.
 """
@@ -14,7 +14,7 @@ import sys
 import time
 from datetime import UTC, date, datetime, timedelta
 
-import orjson
+import meteorjson
 
 from opennem.api.queries import QueryType, get_timeseries_query, subday_mv_supported
 from opennem.api.timeseries import columnar_to_timeseries_response
@@ -47,7 +47,7 @@ def run(client, net, region, metrics, sec, span, interval, end, route):  # noqa:
     out = columnar_to_timeseries_response(cols, rows, network=net, metrics=ms, interval=interval, primary_grouping=pg,
                                           secondary_groupings=secs)  # fmt: skip
     out["created_at"] = out["version"] = ""
-    return orjson.dumps(out), len(rows), dt, out
+    return meteorjson.dumps(out), len(rows), dt, out
 
 
 def matrix(client, quick: bool) -> int:  # noqa: ANN001

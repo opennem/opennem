@@ -5,7 +5,7 @@ Read-only SELECTs against the clickhouse in settings (dev). Usage:
   PYTHONPATH=$PWD uv run --no-sync python bin/compare_agg_table.py [--quick] [--sleep 0.2] [--log-id PREFIX]
 
 Each shape runs through get_timeseries_query(columnar=True, use_agg_table=False|True), the SAME
-columnar assembly, and the orjson bytes of the response must be identical. Query ids carry a prefix so
+columnar assembly, and the meteorjson bytes of the response must be identical. Query ids carry a prefix so
 system.query_log read_rows / duration can be summed per variant afterwards (--stats).
 """
 
@@ -15,7 +15,7 @@ import time
 import uuid
 from datetime import UTC, datetime, timedelta
 
-import orjson
+import meteorjson
 
 from opennem.api.queries import AGG_TABLE, QueryType, agg_table_supported, get_timeseries_query
 from opennem.api.timeseries import columnar_to_timeseries_response
@@ -49,7 +49,7 @@ def run(client, region, metrics, sec, span, interval, end, route, prefix):  # no
     out = columnar_to_timeseries_response(cols, rows, network="NEM", metrics=ms, interval=interval, primary_grouping=pg,
                                           secondary_groupings=secs)  # fmt: skip
     out["created_at"] = out["version"] = ""
-    return orjson.dumps(out), len(rows), dt, out
+    return meteorjson.dumps(out), len(rows), dt, out
 
 
 def first_diff(a, b, path=""):  # noqa: ANN001

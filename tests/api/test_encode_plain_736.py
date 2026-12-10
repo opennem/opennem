@@ -1,4 +1,4 @@
-"""#736: orjson plain-dict encode is JSON-equal (and byte-equal where possible) to the old stdlib path."""
+"""#736: meteorjson plain-dict encode is JSON-equal (and byte-equal where possible) to the old stdlib path."""
 
 import json
 import math
@@ -68,6 +68,6 @@ def test_nan_serialises_as_null() -> None:
 
 
 def test_small_floats_json_equal_but_not_byte_equal() -> None:
-    """Known byte difference: stdlib writes 1e-05 / 1.5e-07, orjson writes 0.00001 / 1.5e-7. Values identical."""
+    """Known byte difference: stdlib writes 1e-05 / 1.5e-07, meteorjson writes 0.00001 / 1.5e-7. Values identical."""
     p = {"v": [1e-05, 1.5e-7, 1e-300, 1e16, 5e-324, 0.0001]}
     assert json.loads(_encode_plain(p)) == json.loads(_old(p))

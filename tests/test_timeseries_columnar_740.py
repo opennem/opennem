@@ -5,7 +5,7 @@ import random
 from datetime import datetime, timedelta
 from typing import Any
 
-import orjson
+import meteorjson
 import pytest
 
 from opennem.api.queries import QueryType, columnar_supported, get_timeseries_query
@@ -94,7 +94,7 @@ def test_columnar_matches_row_path(case: tuple[Any, ...], seed: int) -> None:
     series_rows = _to_series_rows(rows, n_keys, len(names), suffix)
     got = format_timeseries_columnar([*key_names, "ts", *names], series_rows, **kw)
 
-    assert orjson.dumps(got) == orjson.dumps(expected)
+    assert meteorjson.dumps(got) == meteorjson.dumps(expected)
 
 
 def test_columnar_empty_rows() -> None:
