@@ -1,5 +1,6 @@
 """Deterministic ordering of GET /v4/facilities/: facilities by name (code tiebreak), units by code."""
 
+import inspect
 import random
 from datetime import datetime
 from types import SimpleNamespace
@@ -93,8 +94,7 @@ async def _call(seed: int) -> dict[str, Any]:
     cm.__aenter__.return_value = session
     cm.__aexit__.return_value = False
 
-    unwrapped: Any = get_facilities
-    unwrapped = unwrapped.__wrapped__
+    unwrapped = inspect.unwrap(get_facilities)
 
     with patch("opennem.api.facilities.router.get_read_session", return_value=cm):
         resp = await unwrapped(user=None)
