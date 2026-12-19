@@ -102,6 +102,16 @@ async def get_facilities(
         str | None,
         Query(description="Filter to a network region (price zone).", examples=["NSW1"]),
     ] = None,
+    dispatch_type: Annotated[
+        list[UnitDispatchType] | None,
+        Query(
+            description=(
+                "Filter units by dispatch type. Repeat the parameter to match any of the specified types, "
+                "e.g. `?dispatch_type=LOAD&dispatch_type=BIDIRECTIONAL`."
+            ),
+            examples=[["LOAD"]],
+        ),
+    ] = None,
 ) -> APIV4FacilityResponseSchema:
     """
     Get all facilities and their associated units.
@@ -119,6 +129,7 @@ async def get_facilities(
     - fueltech_id: Filter by one or more unit fuel technology types
     - network_id: Filter by one or more network codes
     - network_region: Filter by network region
+    - dispatch_type: Filter by one or more unit dispatch types
 
     Returns:
         FacilitiesResponse: List of facilities and their units sorted by facility name
@@ -157,6 +168,7 @@ async def get_facilities(
 
         # Convert enum lists to value lists for comparison
         status_values = [s.value for s in status_id] if status_id else None
+        dispatch_values = {d.value for d in dispatch_type} if dispatch_type else None
         fueltech_values = [f.value for f in fueltech_id] if fueltech_id else None
         fueltech_group_values = [f.value for f in fueltech_group_id] if fueltech_group_id else None
 
@@ -180,6 +192,7 @@ async def get_facilities(
                     and not unit.interconnector
                     and unit.fueltech_id not in ["solar_rooftop", "imports", "exports"]
                     and (status_values is None or _unit_effective_status(unit) in status_values)
+                    and (dispatch_values is None or unit.dispatch_type in dispatch_values)
                     and (fueltech_values is None or unit.fueltech_id in fueltech_values)
                     and (
                         fueltech_group_values is None
@@ -316,6 +329,7 @@ async def get_facilities(
                     f"network_ids=[{','.join(network_id)}]" if network_id else None,
                     f"network_region={network_region}" if network_region else None,
                     f"status_ids=[{','.join(str(s) for s in status_id)}]" if status_id else None,
+                    f"dispatch_type=[{','.join(d.value for d in dispatch_type)}]" if dispatch_type else None,
                     f"fueltech_ids=[{','.join(str(f) for f in fueltech_id)}]" if fueltech_id else None,
                     f"fueltech_group_ids=[{','.join(str(g) for g in fueltech_group_id)}]" if fueltech_group_id else None,
                 ]
