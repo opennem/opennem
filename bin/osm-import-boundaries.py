@@ -10,6 +10,7 @@ Handles both ways (positive IDs) and relations (negative IDs).
 
 import asyncio
 import time
+from collections import defaultdict
 
 from sqlalchemy import select, update
 
@@ -22,19 +23,23 @@ async def import_osm_boundaries(dry_run: bool = True, facility_code: str | None 
     """Fetch OSM boundaries and store in DB"""
 
     async with get_read_session() as session:
-        stmt = select(Facility.code, Facility.name, Facility.osm_way_id, Facility.boundary).where(Facility.osm_way_id.isnot(None))
+        stmt = select(
+            Facility.code, Facility.name, Facility.osm_way_id, Facility.boundary.is_not(None).label("has_boundary")
+        ).where(Facility.osm_way_id.isnot(None))
 
         if facility_code:
-            stmt = stmt.where(Facility.code == facility_code)
+            # Include other holders of the target for the warning, even on a single-facility run.
+            target = select(Facility.osm_way_id).where(Facility.code == facility_code).scalar_subquery()
+            stmt = stmt.where(Facility.osm_way_id == target)
 
-        stmt = stmt.order_by(Facility.code)
-        result = await session.execute(stmt)
-        facilities = result.all()
+        result = await session.execute(stmt.order_by(Facility.code))
+        holders = result.all()
 
+    facilities = [f for f in holders if not facility_code or f.code == facility_code]
     print(f"Found {len(facilities)} facilities with osm_way_id")
 
-    already_have = sum(1 for f in facilities if f.boundary is not None)
-    need_fetch = [f for f in facilities if f.boundary is None]
+    already_have = sum(1 for f in facilities if f.has_boundary)
+    need_fetch = [f for f in facilities if not f.has_boundary]
 
     print(f"Already have boundary: {already_have}")
     print(f"Need to fetch: {len(need_fetch)}")
@@ -42,6 +47,16 @@ async def import_osm_boundaries(dry_run: bool = True, facility_code: str | None 
     if not need_fetch:
         print("Nothing to do")
         return
+
+    # Co-located facilities can legitimately share a boundary. Flag each pending target once.
+    codes_by_id: dict[str, list[str]] = defaultdict(list)
+    for f in holders:
+        codes_by_id[f.osm_way_id].append(f.code)
+
+    for osm_id in dict.fromkeys(f.osm_way_id for f in need_fetch):
+        codes = codes_by_id[osm_id]
+        if len(codes) > 1:
+            print(f"WARNING: osm_way_id {osm_id} is shared by {', '.join(codes)}. Check that these facilities share a site.")
 
     if dry_run:
         print("\n*** DRY RUN — would fetch boundaries for: ***")
